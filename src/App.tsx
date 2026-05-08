@@ -5,9 +5,11 @@ function App() {
   const [isRunning, setIsRunning] = useState(false);
   const [mode, setMode] = useState('focus'); // focus or break
   const [cycles, setCycles] = useState(0);
-  
-  
+  const [task, setTask] = useState('');
+  const [submittedTasks, setSubmittedTasks] = useState<string[]>([]);
 
+  
+  
   useEffect(() => {
     if (!isRunning) return;
 
@@ -56,6 +58,18 @@ function App() {
   };
 
 
+  const HandleAddTask = () => {
+    // Logic to handle submitted task (e.g., save to state, display in a list, etc.)
+    if(task.trim() !== '') {
+      setSubmittedTasks(prev =>[...prev,task]);
+      setTask(''); // Clear input after submission
+    }
+  };
+
+  const handleDeleteTask = (index:number) => {
+    setSubmittedTasks(prev => prev.filter((_,i) => i !== index));
+  };
+
   return (
     <div style={styles.container}>
       <h1>Pomodoro Timer</h1>
@@ -73,7 +87,37 @@ function App() {
           Reset
         </button>
       </div>
-      <p>Pomodoro Completed: {cycles}</p>
+      <div className='mt-3'>
+        <label className='form-label'>Task:</label>
+        <div className="row">
+          <div className="col-4">
+            <input
+              type="text"
+              className='form-control mb-3 '
+              value={task}
+              onChange={(e) => setTask(e.target.value)}
+              placeholder="Enter your task here"
+            />
+          </div>
+          <div className="col-3">
+            <button className='btn btn-primary' type='submit' onClick={HandleAddTask}>Add Task</button></div>          
+        </div>
+        <ul className="list-group">
+          {submittedTasks.map((t, index) => (
+            <li key={index} className="list-group-item d-flex col-5 justify-content-between align-items-center">
+              <span>{t}</span>
+              <button
+                type="button"
+                className="btn btn-sm btn-danger"
+                onClick={() => handleDeleteTask(index)}
+              >
+                🗑
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p>Pomodoro Completed: {cycles}</p>
+      </div>
     </div>
   );
 }
